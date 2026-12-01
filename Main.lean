@@ -1,23 +1,34 @@
-import AOC26
+import AOC26.Day1
 import Std
 
-def read_data (fp: System.FilePath) : IO (Array Int) := do
-  let lines <- IO.FS.lines (fp)
-  pure ( lines.map String.toInt! )
+def sol (day: Nat): Option (Array String → Int × Int) :=
+  match day with
+  | 1 => some Day1.sol
+  | _ => none
 
 /--
-Returns the Greatest × leastest
+  Parses command line arguments to check if a specific day and part should be executed.
 -/
-def count (nums: Array Int): Int × Int :=
-  let mappy: Std.HashMap Int Int := {}
-  let m := nums.foldl (fun (mappy: Std.HashMap Int Int) z => mappy.insert z ( (mappy.getD z 0) + 1 )) mappy
-  let r := m.toArray.mergeSort ( le := fun (_, b) (_, d) => d < b)
-  let len := r.size
-  (r[0]!.1 * r[1]!.1 * r[2]!.1, r[len-1]!.1 * r[len-2]!.1 * r[len-3]!.1)
+def parse_args (args: List String) (day: Nat): Bool :=
+  match args with
+  | [] => false
+  | arg::args =>
+    let option := (arg.split (':')).toArray
+    let day' := String.Slice.toNat! option[0]!
+    if day' = day then
+      true
+    else
+      parse_args args day
 
-
-def main : IO Unit := do
-  let fp := System.mkFilePath ["data", "day1.txt"]
-  let data <- read_data fp
-  let (γ, Γ) := count data
-  println! s!"Greatest p1 (γ) = ({γ}), Leastest p2 (Γ) = ({Γ})"
+def main (args: List String) : IO Unit := do
+  let should_run := match args with
+  | [] => (fun _ => true)
+  | args => parse_args args
+  for day in List.range' 1 13 do
+    if let some sol := sol day then
+      if !should_run day then
+        continue
+      let fp := System.mkFilePath ["data", s!"day{day}.txt"]
+      let data <- IO.FS.lines fp
+      let (sol1, sol2) := sol data
+      println! s!"day {day}: p1 = ({sol1}), p2 = ({sol2})"
