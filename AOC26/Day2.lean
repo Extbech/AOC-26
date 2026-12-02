@@ -1,15 +1,12 @@
 module
-
 import Std
 
 def count (points : List Nat) : Nat :=
-  let zip := points.zip (points.drop 1)
-  let σ := 0
-  zip.foldl (fun σ ζ =>
+  points.zip (points.drop 1)|>.foldl (fun σ ζ =>
     match decide (ζ.1 < ζ.2) with
     | true => σ + ( ζ.2 - ζ.1 )
     | false => σ + ( 6 - ( ζ.1 - ζ.2 ))
-  ) σ
+  ) 0
 
 public def Day2.sol (data: Array String) : Int × Int :=
   let ε := "r".append data[0]!
