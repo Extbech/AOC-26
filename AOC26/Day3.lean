@@ -21,39 +21,30 @@ def count ( grid: Array (List Char) ) : Int :=
   let top: Nat × Nat × Nat := (0, grid[0]!.length - 1, 0)
   grid_search grid top 0
 
-instance : Hashable Float where
-  hash x := hash (if x == 0.0 then 0 else x.toBits)
-
-partial def vectorize (grid: Array (Int × Int)) (vectors: Std.HashMap (Float × Float) (List ((Int × Int) × (Int × Int)))) (pos : (Nat × Nat)) : Std.HashMap (Float × Float) (List ((Int × Int) × (Int × Int))) := Id.run do
-  if pos.1 == grid.size -1 then
-    return vectors
-  let u :=  (grid[pos.1]!.1^2 + grid[pos.1]!.2^2).toFloat.sqrt
-  let v :=  (grid[pos.2]!.1^2 + grid[pos.2]!.2^2).toFloat.sqrt
-  let dot_prod := (grid[pos.1]!.1 * grid[pos.2]!.1 + grid[pos.1]!.2 * grid[pos.2]!.2).toFloat
-
-  let Δ := (((grid[pos.2]!.1 - grid[pos.1]!.1)^2).toFloat + ((grid[pos.2]!.2 - grid[pos.1]!.2)^2).toFloat).sqrt
-  let Θ := (dot_prod / (u * v)).acos
-
-  let value := (vectors.getD (Δ, Θ) []).insert (grid[pos.1]!, grid[pos.2]!)
-  let updated_vectors := vectors.insert (Δ, Θ) value
-
-  if pos.2 == grid.size - 1 then
-    return vectorize grid updated_vectors (pos.1 + 1, pos.1 + 2)
-  return vectorize grid updated_vectors (pos.1, pos.2 + 1)
 
 def count2 ( grid: Array (List Char)) : Int := Id.run do
-  let mut trees: Array (Int × Int) := #[]
+  let mut trees: Array (Int × Int) := {}
+  let mut count := 0
   for (row, y) in grid.zipIdx do
     for (cell, x) in row.zipIdx do
       if cell == '#' then
         trees := trees.push (Int.ofNat x, Int.ofNat y)
+  for i in [0:trees.size] do
+    for j in [0:trees.size] do
+      if i == j then
+        continue
+      let v := (trees[i]!.1 - trees[j]!.1, trees[i]!.2 - trees[j]!.2)
+      let v_r := (-v.2, v.1)
+      let (q, p) := ((trees[i]!.1 + v_r.1, trees[i]!.2 + v_r.2), (trees[j]!.1 + v_r.1, trees[j]!.2 + v_r.2))
+      if trees.contains q ∧ trees.contains p then
+        count := count + 1
 
-  let vectors := vectorize trees {} (0, 1)
-  0
+  Int.ofNat count / 4
 
 
 public def Day3.sol ( data: Array String ) : Int × Int :=
-  (data.map String.toList |> count , 1)
+  (data.map String.toList |> count , data.map String.toList |> count2)
 
 
-#eval Day3.sol #["#####","#####","#####","#####","#####"]
+-- #eval Day3.sol #["#####","#####","#####","#####","#####"]
+#eval Day3.sol #["#######","#######","#######","#######","#######","#######","#######"]
