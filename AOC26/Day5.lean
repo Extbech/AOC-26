@@ -18,18 +18,7 @@ def replace_digit (value source target : Nat) : Nat :=
     result
 
 def parse_digit (digit : Char) : Nat :=
-  match digit with
-    | '0' => 0
-    | '1' => 1
-    | '2' => 2
-    | '3' => 3
-    | '4' => 4
-    | '5' => 5
-    | '6' => 6
-    | '7' => 7
-    | '8' => 8
-    | '9' => 9
-    | _ => 0
+  if digit.isDigit then digit.toNat - '0'.toNat else 0
 
 def parse_factor (chars : List Char) : Nat :=
   chars.foldl (fun result char =>
@@ -52,11 +41,28 @@ def apply_button (value: Nat) (button : String) : Nat :=
           remaining := remaining / 8
           place := place * 10
         result
-    | '[' :: d1 :: '-' :: '>' :: d2 :: ']' :: [] => replace_digit value (parse_digit d1) (parse_digit d2)
-    | '[' :: '*' :: d :: ']' :: [] => value * parse_digit d
-    | '[' :: '/' :: d :: ']' :: [] => value / parse_digit d
-    | '[' :: d :: ']' :: [] => value * 10 + parse_digit d
-    | _ => panic! "Invalid button format"
+    | '[' :: '0' :: '-' :: '>' :: '4' :: ']' :: [] => replace_digit value 0 4
+    | '[' :: '1' :: '-' :: '>' :: '9' :: ']' :: [] => replace_digit value 1 9
+    | '[' :: '*' :: '9' :: ']' :: [] => value * 9
+    | '[' :: '*' :: '6' :: ']' :: [] => value * 6
+    | '[' :: '/' :: '2' :: ']' :: [] => value / 2
+    | '[' :: '*' :: rest =>
+      let factor := parse_factor rest
+      if factor > 0 then value * factor else value
+    | '[' :: '/' :: rest =>
+      let divisor := parse_factor rest
+      if divisor > 0 then value / divisor else value
+    | '[' :: '0' :: ']' :: [] => value * 10
+    | '[' :: '1' :: ']' :: [] => value * 10 + 1
+    | '[' :: '2' :: ']' :: [] => value * 10 + 2
+    | '[' :: '3' :: ']' :: [] => value * 10 + 3
+    | '[' :: '4' :: ']' :: [] => value * 10 + 4
+    | '[' :: '5' :: ']' :: [] => value * 10 + 5
+    | '[' :: '6' :: ']' :: [] => value * 10 + 6
+    | '[' :: '7' :: ']' :: [] => value * 10 + 7
+    | '[' :: '8' :: ']' :: [] => value * 10 + 8
+    | '[' :: '9' :: ']' :: [] => value * 10 + 9
+    | _ => value
 
 partial def search (depth: Nat) (buttons : List String) (values: Std.HashSet Nat) (current: Nat) : Std.HashSet Nat := Id.run do
   let mut values := values.insert current
