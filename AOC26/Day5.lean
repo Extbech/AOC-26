@@ -2,10 +2,6 @@ module
 import Std
 
 
-/--
-## TODO
-Apply the button press to the value given and return the new value.
--/
 def replace_digit (value source target : Nat) : Nat :=
   if value == 0 then
     if source == 0 then target else 0
@@ -79,11 +75,6 @@ def apply_button (value: Nat) (button : String) : Nat :=
     | '[' :: '9' :: ']' :: [] => value * 10 + 9
     | _ => value
 
-/--
-## TODO
-Recursively search through the options and populate values set.
-Once all options are exhausted return set sum
--/
 partial def search (depth: Nat) (buttons : List String) (values: Std.HashSet Nat) (current: Nat) : Std.HashSet Nat := Id.run do
   let mut values := values.insert current
   if depth == 0 then
@@ -92,21 +83,25 @@ partial def search (depth: Nat) (buttons : List String) (values: Std.HashSet Nat
     values <- search (depth - 1) buttons values (apply_button current b)
   values
 
+partial def search2 (buttons : List String) (values: Std.HashSet Nat) (current: Nat) : Std.HashSet Nat := Id.run do
+  if current ∈ values ∨ current > 9999 then
+    return values
+  let mut values := values.insert current
+  for b in buttons do
+    values <- search2 buttons values (apply_button current b)
+  values
 
-/--
-## TODO
-call recurse and return answer to caller
--/
-def count (points : List String) : Nat :=
+def count (points : List String) : Int × Int :=
   let values := {}
-  (search 3 points values 0).toArray.sum
-
+  ((Int.ofNat ((search 3 points values 0).toArray).sum),
+   Int.ofNat ((search2 points values 0).toArray.sum)
+  )
 
 
 public def Day5.sol (data: Array String) : Int × Int :=
   let buttons: List String := ((data[0]!.split Char.isWhitespace).map toString).toList
-  (count buttons, 0)
+  count buttons
 
 
--- should evaluate to 4268
+-- should evaluate to p1: 4268 p2: 35332647
 #eval Day5.sol #["[9] [*9] [/2] [1->9] [oct] [bksp]"]
