@@ -1,0 +1,37 @@
+module
+
+import Std
+
+
+/--
+Parses a line of text of form: `"7 - 8, 11, 27"` ⇒  `(7, [8, 11, 27])`
+-/
+def parseLine (line : String) : Int × List Int := Id.run do
+  let parts := (line.split ',').toList
+  let node := (parts[0]!.split '-').toList[0]!.toInt!
+  let mut connections := [(parts[0]!.split '-').toList[1]!.toInt!]
+  for i in [1:parts.length] do
+    connections := connections.insert parts[i]!.toInt!
+
+  (node, connections)
+
+
+/--
+Create graph maybe ?
+-/
+def findCenter (data : Array String ) : Int := Id.run do
+  let mut map: Std.HashMap Int (List Int)  := {}
+  for line in data do
+    let (node, connection) := parseLine line
+    map := map.insert node ((map.getD node []) ++ connection)
+    for c in connection do
+      map := map.insert c ((map.getD c []).insert node)
+  Int.ofNat (map.iter.filter  fun (_, v) => v.length == 4).toList.length
+
+
+public def Day6.sol ( data : Array String ) : Int × Int :=
+  (findCenter data, 0)
+
+
+#eval Day6.sol #["7-8", "6-9,8", "1-4,6", "5-7,6,2", "9-2,4", "3-1", "8-3"]
+#eval parseLine "5-7,6,2"

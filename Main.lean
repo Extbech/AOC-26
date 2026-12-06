@@ -3,6 +3,7 @@ import AOC26.Day2
 import AOC26.Day3
 import AOC26.Day4
 import AOC26.Day5
+import AOC26.Day6
 import Std
 
 def sol (day: Nat): Option (Array String → Int × Int) :=
@@ -12,6 +13,7 @@ def sol (day: Nat): Option (Array String → Int × Int) :=
   | 3 => some Day3.sol
   | 4 => some Day4.sol
   | 5 => some Day5.sol
+  | 6 => some Day6.sol
   | _ => none
 
 /--
