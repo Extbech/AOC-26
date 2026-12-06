@@ -61,52 +61,65 @@ def findCenter (data : Array String ) : Int := Id.run do
   )
   | _ => unreachable!
 
-
-def distances (map: Std.HashMap Int (List Int)): Int × Int × Int := Id.run do
-  let mut visited: Std.HashSet Int := {2026}
-  let mut l1 := 0
-  let mut l2 := 0
-  let mut l3 := 0
+def findDistances (map: Std.HashMap Int (List Int)) (known: Std.HashMap Int (Int × Int)) (q: Int) : Std.HashMap Int Int := Id.run do
+  let mut visited: Std.HashSet Int := {q}
   let mut depth: Int := 0
+  let mut distances: Std.HashMap Int Int := {}
   while visited.size ≠ map.size do
     depth <- depth + 1
     let mut temp_visited := {}
     for n in visited do
       for other in map[n]! do
         if other ∉ visited then
-          if other == 1 then
-            l1 <- depth
-          if other == 2 then
-            l2 <- depth
-          if other == 3 then
-            l3 <- depth
+          match known[other]? with
+          | some _ => distances <- distances.insert other (depth)
+          | none => ()
           temp_visited <- temp_visited.insert other
-    if l1 ≠ 0 ∧ l2 ≠ 0 ∧ l3 ≠ 0 then
-      break
     visited <- visited.union temp_visited
-  (l1, l2, l3)
+  distances
 
-def dist (a b: Int × Int): Int:=
-  Int.ofNat ((a.1-b.1).natAbs + (a.2-b.2).natAbs)
+def dist (p1 p2: Int × Int) : Int :=
+  let dx := p1.1 - p2.1
+  let dy := p1.2 - p2.2
+  dx.natAbs + dy.natAbs
 
-def coord (d1 d2 d3: Int): Int × Int := Id.run do
-  let xmax := max (max (d1 + 47) (d2 + 29)) (d3 + 56) + 1
-  let ymax := max (max (d1 + 30) (d2 + 59)) (d3 + 35) + 1
-  let p1 := (47, 30)
-  let p2 := (29, 59)
-  let p3 := (56, 35)
+def findCandidates (map: Std.HashMap Int (List Int)) (known: Std.HashMap Int (Int × Int)) (p: Int) : List (Int × Int) := Id.run do
+  let distances := findDistances map known p
+  let mut xmax := 0
+  let mut ymax := 0
+  let mut sols := []
+  for (i, d) in distances do
+    if d+known[i]!.1 > xmax then
+      xmax <- d+known[i]!.1
+    if d+known[i]!.2 > ymax then
+      ymax <- d+known[i]!.2
   for x in [0:xmax.toNat] do
     for y in [0:ymax.toNat] do
-      if dist (x, y) p1 == d1 ∧ dist (x, y) p2 == d2 ∧ dist (x, y) p3 == d3 then
-        return (x, y)
-  panic! "ree"
+      let mut good := true
+      for (i, d) in distances do
+        let p := known[i]!
+        if dist (x, y) p == d then
+          good <- good && true
+        else
+          good <- false
+      if good then
+        sols <- (Int.ofNat x, Int.ofNat y) :: sols
+  sols
 
+def baseKnown : Std.HashMap Int (Int × Int) := Id.run do
+  let mut known : Std.HashMap Int (Int × Int) := {}
+  known <- known.insert 1 (47, 30)
+  known <- known.insert 2 (29, 59)
+  known <- known.insert 3 (56, 35)
+  known
 
 def findCoords (data : Array String) : String := Id.run do
   let map := buildGraph data
-  let dists := (distances map)
-  let coords := coord dists.1 dists.2.1 dists.2.2
-  toString coords
+  let mut known := baseKnown
+  let mut coords := findCandidates map known 2026 |>.toString
+  for p in map[Int.ofNat 2026]! do
+    coords <- coords ++ ", " ++ (findCandidates map known p |>.toString)
+  coords
 
 public def Day6.sol ( data : Array String ) : String × String :=
   (toString (findCenter data), findCoords data )
