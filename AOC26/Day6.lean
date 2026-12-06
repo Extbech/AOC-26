@@ -17,7 +17,14 @@ def parseLine (line : String) : Int × List Int := Id.run do
 
 
 /--
-Create graph maybe ?
+Create a graph / grid to be able to find center ?
+
+- A node with 2 connections => Corner
+- A node with 3 connections => Edge
+- A node with 4 connections => Content
+
+Can start by placing corners than fill the edges and the iteratively add the contents inside and
+grow the grid until all nodes have been placed. Once grid has been created fetch center.
 -/
 def findCenter (data : Array String ) : Int := Id.run do
   let mut map: Std.HashMap Int (List Int)  := {}
