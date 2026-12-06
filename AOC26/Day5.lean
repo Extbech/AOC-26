@@ -55,14 +55,14 @@ partial def search2 (buttons : List String) (values: Std.HashSet Nat) (current: 
     values <- search2 buttons values (apply_button current b)
   values
 
-def count (points : List String) : Int × Int :=
+def count (points : List String) : String × String :=
   let values := {}
-  ((Int.ofNat ((search 3 points values 0).toArray).sum),
-   Int.ofNat ((search2 points values 0).toArray.sum)
+  ((toString (Int.ofNat ((search 3 points values 0).toArray).sum)),
+   (toString (Int.ofNat ((search2 points values 0).toArray.sum)))
   )
 
 
-public def Day5.sol (data: Array String) : Int × Int :=
+public def Day5.sol (data: Array String) : String × String :=
   let buttons: List String := ((data[0]!.split Char.isWhitespace).map toString).toList
   count buttons
 

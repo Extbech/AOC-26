@@ -35,8 +35,8 @@ def count ( lines: Array ( List Char ) ) : Int :=
 
 
 
-public def Day4.sol ( data : Array String) : Int × Int :=
-  (data.map String.toList |> count, data.toList.flatMap String.toList |> scan_barcode)
+public def Day4.sol ( data : Array String) : String × String :=
+  (toString (data.map String.toList |> count), toString (data.toList.flatMap String.toList |> scan_barcode))
 
 
 #eval Day4.sol #["??bg?v??"]

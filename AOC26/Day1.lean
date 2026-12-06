@@ -12,5 +12,6 @@ def count (nums: Array Int): Int × Int :=
   let len := r.size
   (r[0]!.1 * r[1]!.1 * r[2]!.1, r[len-1]!.1 * r[len-2]!.1 * r[len-3]!.1)
 
-public def Day1.sol (data: Array String) : Int × Int :=
-  data.map String.toInt! |> count
+public def Day1.sol (data: Array String) : String × String :=
+  let (a, b) := data.map String.toInt! |> count
+  (toString a, toString b)

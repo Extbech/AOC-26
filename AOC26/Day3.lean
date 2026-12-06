@@ -42,8 +42,8 @@ def count2 ( grid: Array (List Char)) : Int := Id.run do
   Int.ofNat count / 4
 
 
-public def Day3.sol ( data: Array String ) : Int × Int :=
-  (data.map String.toList |> count , data.map String.toList |> count2)
+public def Day3.sol ( data: Array String ) : String × String :=
+  (toString (data.map String.toList |> count) , toString (data.map String.toList |> count2))
 
 
 -- #eval Day3.sol #["#####","#####","#####","#####","#####"]

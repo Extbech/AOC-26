@@ -6,7 +6,7 @@ import AOC26.Day5
 import AOC26.Day6
 import Std
 
-def sol (day: Nat): Option (Array String → Int × Int) :=
+def sol (day: Nat): Option (Array String → String × String) :=
   match day with
   | 1 => some Day1.sol
   | 2 => some Day2.sol

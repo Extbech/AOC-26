@@ -8,7 +8,7 @@ def count (points : List Nat) : Nat :=
     | false => σ + ( 6 - ( ζ.1 - ζ.2 ))
   ) 0
 
-public def Day2.sol (data: Array String) : Int × Int :=
+public def Day2.sol (data: Array String) : String × String :=
   let ε := "r".append data[0]!
   let γ := ε.toSlice.chars.map (fun x =>
     match x with
@@ -20,4 +20,4 @@ public def Day2.sol (data: Array String) : Int × Int :=
       | 'v' => 6
       | _ => panic! "Unknown character"
     )
-  ( count γ.toList, count (γ.toList.mergeSort ( le := fun (α) (β) => α > β)) )
+  ( toString (count γ.toList), toString (count (γ.toList.mergeSort ( le := fun (α) (β) => α > β))) )

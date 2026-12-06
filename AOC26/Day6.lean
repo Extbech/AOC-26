@@ -61,8 +61,55 @@ def findCenter (data : Array String ) : Int := Id.run do
   )
   | _ => unreachable!
 
-public def Day6.sol ( data : Array String ) : Int × Int :=
-  (findCenter data, 0)
 
-#eval Day6.sol #["7-8", "6-9,8", "1-4,6", "5-7,6,2", "9-2,4", "3-1", "8-3"]
+def distances (map: Std.HashMap Int (List Int)): Int × Int × Int := Id.run do
+  let mut visited: Std.HashSet Int := {2026}
+  let mut l1 := 0
+  let mut l2 := 0
+  let mut l3 := 0
+  let mut depth: Int := 0
+  while visited.size ≠ map.size do
+    depth <- depth + 1
+    let mut temp_visited := {}
+    for n in visited do
+      for other in map[n]! do
+        if other ∉ visited then
+          if other == 1 then
+            l1 <- depth
+          if other == 2 then
+            l2 <- depth
+          if other == 3 then
+            l3 <- depth
+          temp_visited <- temp_visited.insert other
+    if l1 ≠ 0 ∧ l2 ≠ 0 ∧ l3 ≠ 0 then
+      break
+    visited <- visited.union temp_visited
+  (l1, l2, l3)
+
+def dist (a b: Int × Int): Int:=
+  Int.ofNat ((a.1-b.1).natAbs + (a.2-b.2).natAbs)
+
+def coord (d1 d2 d3: Int): Int × Int := Id.run do
+  let xmax := max (max (d1 + 47) (d2 + 29)) (d3 + 56) + 1
+  let ymax := max (max (d1 + 30) (d2 + 59)) (d3 + 35) + 1
+  let p1 := (47, 30)
+  let p2 := (29, 59)
+  let p3 := (56, 35)
+  for x in [0:xmax.toNat] do
+    for y in [0:ymax.toNat] do
+      if dist (x, y) p1 == d1 ∧ dist (x, y) p2 == d2 ∧ dist (x, y) p3 == d3 then
+        return (x, y)
+  panic! "ree"
+
+
+def findCoords (data : Array String) : String := Id.run do
+  let map := buildGraph data
+  let dists := (distances map)
+  let coords := coord dists.1 dists.2.1 dists.2.2
+  toString coords
+
+public def Day6.sol ( data : Array String ) : String × String :=
+  (toString (findCenter data), findCoords data )
+
+-- #eval Day6.sol #["7-8", "6-9,8", "1-4,6", "5-7,6,2", "9-2,4", "3-1", "8-3"]
 #eval parseLine "5-7,6,2"
