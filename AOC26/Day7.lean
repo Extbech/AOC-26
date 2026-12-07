@@ -19,6 +19,9 @@ def parseLine ( line: String ) : String × String × String := Id.run do
 ## TODO
 - A is +40,-30 from B --> B is -40,+30 from A
 - A is between B and C --> A = (B+C) / 2 --> 2A = B+C --> B = 2A-C
+
+### Realization
+This approach does not work. There are no direct connections from any starting point to X.
 -/
 def findAndFlipInstruction (map: Std.HashMap String (String × String)) (id :String) : String × String :=
   let v := (map.filter fun _ v => (v.2.split ',').toList.contains id).toList[0]!
@@ -34,20 +37,13 @@ def findAndFlipInstruction (map: Std.HashMap String (String × String)) (id :Str
 ## GOATED
 -/
 partial def recurseInstructions ( map: Std.HashMap String (String × String)) (id: String) : Int × Int := Id.run do
-  let (operation, value) := match map[id]? with
-    | some result => result
-    | none => findAndFlipInstruction map id
+  let (operation, value) := map[id]!
   match operation with
     | "=" => return (((value.split ',').toList[0]!.toString).toInt!, ((value.split ',').toList[1]!.toString).toInt!)
     | "between" => (
       let coord1 := recurseInstructions map (value.split ',').toList[0]!.toString
       let coord2 := recurseInstructions map (value.split ',').toList[1]!.toString
       return ((coord1.1 + coord2.1) / 2, (coord1.2 + coord2.2) / 2)
-    )
-    | "between_flipped" => (
-      let coord1 := recurseInstructions map (value.split ',').toList[0]!.toString
-      let coord2 := recurseInstructions map (value.split ',').toList[1]!.toString
-      return (( 2* coord1.1) - coord2.1, (2 * coord1.2) - coord2.2 / 2)
     )
     | _ => (
       let coords := recurseInstructions map value
@@ -73,7 +69,7 @@ def findCords (data : Array String) (id: String) : String := Id.run do
   toString (recurseInstructions map id)
 
 public def Day7.sol ( data : Array String) : String × String :=
-  (findCords data "SHOVEL", findCords data "X")
+  (findCords data "SHOVEL", "")
 
 
 #eval findCords #[
