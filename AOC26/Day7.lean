@@ -15,31 +15,46 @@ def parseLine ( line: String ) : String × String × String := Id.run do
     | _ => unreachable!
   unreachable!
 
+/--
+## TODO
+- A is +40,-30 from B --> B is -40,+30 from A
+- A is between B and C --> A = (B+C) / 2 --> 2A = B+C --> B = 2A-C
+-/
+def findAndFlipInstruction (map: Std.HashMap String (String × String)) (id :String) : String × String :=
+  let v := (map.filter fun _ v => (v.2.split ',').toList.contains id).toList[0]!
+  if v.2.1 == "between" then
+    let other_id := (((v.2.2.split ',').map toString).filter fun (x) => x ≠ id).toList[0]!
+    ("between_flipped", v.1 ++ "," ++ other_id)
+  else
+    let coords := ((v.2.1.split ',').map fun (x) => ((x.toString).dropPrefix "+").toInt! * -1).toList
+    ((toString coords[0]! ++ "," ++ toString coords[1]!), v.1)
 
-partial def recurseInstructions ( map: Std.HashMap String (String × String)) (visited : Std.HashMap String (Int × Int)) (id: String) : Int × Int := Id.run do
-  if visited.contains id then
-    return visited[id]!
-  let (operation, value) := map[id]!
+
+/--
+## GOATED
+-/
+partial def recurseInstructions ( map: Std.HashMap String (String × String)) (id: String) : Int × Int := Id.run do
+  let (operation, value) := match map[id]? with
+    | some result => result
+    | none => findAndFlipInstruction map id
   match operation with
-    | "=" => (
-      let coords := (((value.split ',').toList[0]!.toString).toInt!, ((value.split ',').toList[1]!.toString).toInt!)
-      let visited := visited.insert id coords
-      return coords
-      )
+    | "=" => return (((value.split ',').toList[0]!.toString).toInt!, ((value.split ',').toList[1]!.toString).toInt!)
     | "between" => (
-      let coord1 := recurseInstructions map visited (value.split ',').toList[0]!.toString
-      let coord2 := recurseInstructions map visited (value.split ',').toList[1]!.toString
-      let new := ((coord1.1 + coord2.1) / 2, (coord1.2 + coord2.2) / 2)
-      let visited := visited.insert id new
-      return new
+      let coord1 := recurseInstructions map (value.split ',').toList[0]!.toString
+      let coord2 := recurseInstructions map (value.split ',').toList[1]!.toString
+      return ((coord1.1 + coord2.1) / 2, (coord1.2 + coord2.2) / 2)
+    )
+    | "between_flipped" => (
+      let coord1 := recurseInstructions map (value.split ',').toList[0]!.toString
+      let coord2 := recurseInstructions map (value.split ',').toList[1]!.toString
+      return (( 2* coord1.1) - coord2.1, (2 * coord1.2) - coord2.2 / 2)
     )
     | _ => (
-      let coords := recurseInstructions map visited value
-      let (Δx, Δy) := (((operation.split ',').toList[0]!.toString).toInt!, ((operation.split ',').toList[1]!.toString).toInt!)
-      let new := (coords.1 + Δx, coords.2 + Δy)
-      let visited := visited.insert id new
-      return new
+      let coords := recurseInstructions map value
+      let (Δx, Δy) := ((((operation.split ',').toList[0]!.toString).dropPrefix "+").toInt!, (((operation.split ',').toList[1]!.toString).dropPrefix "+").toInt!)
+      return (coords.1 + Δx, coords.2 + Δy)
     )
+
 
 /--
 From the puzzle description:
@@ -52,17 +67,16 @@ What are the coordinates of the SHOVEL?
 Proabably hints at not parsing the entire thing, so parse as you go starting from instruction:
 `SHOVEL is ...`
 -/
-def findShovelCords (data : Array String) : String := Id.run do
+def findCords (data : Array String) (id: String) : String := Id.run do
   let mut map: Std.HashMap String (String × String) := {}
-  let mut visited: Std.HashMap String (Int × Int) := {}
   map <- data.foldl (fun (mappy: Std.HashMap String (String × String )) v => mappy.insert (parseLine v).1 (parseLine v).2) map
-  toString (recurseInstructions map visited "SHOVEL")
+  toString (recurseInstructions map id)
 
 public def Day7.sol ( data : Array String) : String × String :=
-  (findShovelCords data, "")
+  (findCords data "SHOVEL", findCords data "X")
 
 
-#eval Day7.sol #[
+#eval findCords #[
   "A is at 10606,13707",
   "B is +17,-161 from A",
   "C is -91,+60 from D",
@@ -71,4 +85,4 @@ public def Day7.sol ( data : Array String) : String × String :=
   "SHOVEL is between F and C",
   "F is at 9960,13817",
   "D is between E and B"
-]
+] "SHOVEL"
