@@ -3,17 +3,51 @@ module
 import Std
 
 
+inductive Relation
+| At : String → (Int × Int) → Relation
+| Between : String → String → String → Relation
+| From : String → String → (Int × Int) → Relation
+deriving Inhabited
+
+def Assignment := Std.HashMap String (Int × Int)
+
+def Valid (assignment: Assignment) : List Relation → Bool
+| [] => True
+| (rel :: rels) => match rel with
+  | Relation.At id coords => assignment.contains id ∧ assignment.get? id = some coords ∧ Valid assignment rels
+  | Relation.Between id id1 id2 =>
+      match assignment.get? id, assignment.get? id1, assignment.get? id2 with
+      | some (x, y), some (x1, y1), some (x2, y2) =>
+          2*x = x1 + x2 ∧ 2*y = y1 + y2 ∧ Valid assignment rels
+      | _, _, _ => False
+  | Relation.From id id1 (dx, dy) =>
+      match assignment.get? id, assignment.get? id1 with
+      | some (x, y), some (x1, y1) =>
+          x = x1 + dx ∧ y = y1 + dy ∧ Valid assignment rels
+      | _, _ => False
+
+def parseCoords (coords: String) : Int × Int :=
+  let coords := ((coords.split ',').map toString).toList
+  (coords[0]!.toInt!, coords[1]!.toInt!)
+
 /--
 ## TODO
 -/
-def parseLine ( line: String ) : String × String × String := Id.run do
+def parseLine ( line: String ) : Relation := Id.run do
   let lines := ((line.split Char.isWhitespace).map toString).toList
   match lines with
-    | id :: "is" :: "at" :: coords :: [] => return (id, "=", coords)
-    | id :: "is" :: "between" :: id1 :: "and" :: id2 :: [] => return (id, "between", id1 ++ "," ++ id2)
-    | id :: "is" :: coords :: "from" :: id1 :: [] => return (id, coords, id1)
+    | id :: "is" :: "at" :: coords :: [] =>
+      return Relation.At id (parseCoords coords)
+    | id :: "is" :: "between" :: id1 :: "and" :: id2 :: [] => return Relation.Between id id1 id2
+    | id :: "is" :: coords :: "from" :: id1 :: [] =>
+      return Relation.From id id1 (parseCoords coords)
     | _ => unreachable!
-  unreachable!
+
+def findPoint (rels: List Relation) (pt: String): Option (Int × Int) := sorry
+
+theorem findPoint_correct (rels: List Relation) (id: String):
+  (∃ (map: Std.HashMap String (Int × Int)), Valid map rels) →
+  ∃ (map: Std.HashMap String (Int × Int)), Valid map rels ∧ findPoint rels id = map.get? id := sorry
 
 /--
 ## TODO
