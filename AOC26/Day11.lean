@@ -29,8 +29,13 @@ def readInstructions (instructions : Array String) (start: Int) : Int :=
 
 
 
+def readInstructionsV2 (instructions : Array String) (start: Int) : Int :=
+  sorry
+
+
 public def Day11.sol ( data : Array String) : String × String :=
-  (toString (readInstructions data 2026), "")
+  (toString (readInstructions data 2026), toString (readInstructionsV2 data.reverse 2026))
+
 
 
 #eval Day11.sol #[
