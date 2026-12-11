@@ -23,7 +23,7 @@ def sol (day: Nat): Option (Array String → String × String) :=
   | 8 => some Day8.sol
   | 9 => some Day9.sol
   | 10 => some Day10.sol
-  | 10 => some Day11.sol
+  | 11 => some Day11.sol
   | _ => none
 
 /--
