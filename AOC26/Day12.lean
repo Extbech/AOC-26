@@ -9,7 +9,7 @@ def Grid := Array (Array Char)
 
 /--
 A representation of all the data used for this task.
-The map the form `roomID: (recurseMode, mundaneMode)`
+The map is form `roomID: (recurseMode, mundaneMode)`
 -/
 def Rooms := Std.HashMap Char (Grid × Grid)
 
